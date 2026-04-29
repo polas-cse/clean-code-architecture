@@ -1,0 +1,85 @@
+server:
+  port: 8080
+  # HTTP/2 for better performance
+  http2:
+    enabled: true
+
+spring:
+  application:
+    name: secure-reactive-api
+
+  # ==================== R2DBC (Reactive DB) ====================
+  r2dbc:
+    url: r2dbc:postgresql://localhost:5432/securedb
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:postgres}
+    pool:
+      initial-size: 5
+      max-size: 20
+      max-idle-time: 30m
+      validation-query: SELECT 1
+
+  # ==================== LIQUIBASE (uses JDBC not R2DBC) ====================
+  datasource:
+    url: jdbc:postgresql://localhost:5432/securedb
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:postgres}
+    driver-class-name: org.postgresql.Driver
+
+  liquibase:
+    enabled: true
+    change-log: classpath:db/changelog/db.changelog-master.xml
+    default-schema: public
+
+  # ==================== JACKSON ====================
+  jackson:
+    default-property-inclusion: non_null
+    serialization:
+      write-dates-as-timestamps: false
+
+# ==================== JWT CONFIG ====================
+app:
+  jwt:
+    secret: ${JWT_SECRET:dGhpcyBpcyBhIHZlcnkgbG9uZyBzZWNyZXQga2V5IHRoYXQgaXMgYXQgbGVhc3QgMjU2IGJpdHM=}
+    access-token-expiry-ms: 900000         # 15 minutes
+    refresh-token-expiry-ms: 604800000     # 7 days
+
+  # ==================== RATE LIMITING ====================
+  rate-limit:
+    enabled: true
+    login-max-attempts: 5
+    login-window-seconds: 60
+    global-requests-per-minute: 200
+
+  # ==================== SECURITY ====================
+  security:
+    allowed-origins:
+      - http://localhost:3000
+      - http://localhost:4200
+    # Endpoints accessible without auth
+    public-paths:
+      - /api/v1/auth/login
+      - /api/v1/auth/register
+      - /api/v1/auth/refresh
+      - /actuator/health
+      - /v3/api-docs/**
+      - /swagger-ui/**
+
+# ==================== LOGGING ====================
+logging:
+  level:
+    com.example.secureapi: INFO
+    org.springframework.security: WARN
+    io.r2dbc: WARN
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level [%X{requestId}] %logger{36} - %msg%n"
+
+# ==================== ACTUATOR ====================
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: when-authorized
