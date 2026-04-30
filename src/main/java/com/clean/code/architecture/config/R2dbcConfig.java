@@ -15,11 +15,7 @@ import org.springframework.data.r2dbc.dialect.R2dbcDialect;
 import java.util.Arrays;
 
 /**
- * R2DBC configuration.
- *
- * Registers custom converters for:
- *  - Role enum <-> String (DB column type VARCHAR)
- *  - UserStatus enum <-> String
+ * R2DBC configuration — registers enum converters for UserEntity and RefreshTokenEntity.
  */
 @Configuration
 public class R2dbcConfig {
@@ -35,39 +31,23 @@ public class R2dbcConfig {
         ));
     }
 
-    // ==================== Role Converters ====================
-
     @ReadingConverter
     static class StringToRoleConverter implements Converter<String, Role> {
-        @Override
-        public Role convert(String source) {
-            return Role.valueOf(source);
-        }
+        @Override public Role convert(String s) { return Role.valueOf(s); }
     }
 
     @WritingConverter
     static class RoleToStringConverter implements Converter<Role, String> {
-        @Override
-        public String convert(Role source) {
-            return source.name();
-        }
+        @Override public String convert(Role r) { return r.name(); }
     }
-
-    // ==================== UserStatus Converters ====================
 
     @ReadingConverter
     static class StringToUserStatusConverter implements Converter<String, UserStatus> {
-        @Override
-        public UserStatus convert(String source) {
-            return UserStatus.valueOf(source);
-        }
+        @Override public UserStatus convert(String s) { return UserStatus.valueOf(s); }
     }
 
     @WritingConverter
     static class UserStatusToStringConverter implements Converter<UserStatus, String> {
-        @Override
-        public String convert(UserStatus source) {
-            return source.name();
-        }
+        @Override public String convert(UserStatus s) { return s.name(); }
     }
 }

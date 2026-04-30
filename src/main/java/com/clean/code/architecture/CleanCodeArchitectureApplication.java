@@ -13,7 +13,6 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 @EnableScheduling
 @ConfigurationPropertiesScan
 public class CleanCodeArchitectureApplication {
-
     public static void main(String[] args) {
         SpringApplication.run(CleanCodeArchitectureApplication.class, args);
     }
