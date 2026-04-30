@@ -2,10 +2,10 @@ Why Your Spring Boot App Breaks After 6 Months — And How Clean Architecture Fi
 
 Why Does This Even Exist?
 Imagine তুমি একটা Spring Boot app বানাইলা। Business logic controller-এ, repository directly service-এ inject, entity directly response-এ পাঠাও। কাজ চলে — কিন্তু ৬ মাস পরে? একটা জায়গা touch করলে ৫ জায়গা ভাঙে। Test লেখা যায় না। Database change করতে গেলে পুরো app নতুন করে লিখতে হয়। Uncle Bob এর Clean Architecture এই সমস্যাটাই solve করে। তাঁর একটাই নিয়ম:
+
 🎯 "Inner layers never know about outer layers. Dependencies always point inward." বাকি সব এই একটা নিয়ম থেকে আসে।
 
-🧅 The Onion — Layers Explained
-Image-এ যে concentric circles দেখছো, সেটা হলো dependency direction। যত ভেতরে, তত stable, তত framework-independent। বাইরের layer যেকোনো সময় replace করা যাবে — ভেতরের কিছুই touch করতে হবে না।
+Clean Architecture — Layers Explained
 
 1️ Entity (Domain)—The Pure Core
 Entity হলো তোমার application-এর হৃদয়। User, Order, Product, BookingRecord — এগুলো entity। এখানে business rules থাকে যেগুলো কোনোদিন change হয় না। Framework change হলেও না, database change হলেও না। সবচেয়ে গুরুত্বপূর্ণ কথা হলো — Entity একটা plain Java class। এখানে কোনো Spring annotation নেই, কোনো JPA নেই, কোনো framework dependency নেই। কারণ business rules change হয় business requirement change হলে — technology বদলালে না। তাই এটাকে সবার থেকে আলাদা এবং সবচেয়ে ভেতরে রাখো।
@@ -26,13 +26,13 @@ Adapter হলো সেই class যেটা Port implement করে এব�
 এটা অনেকেই miss করে কিন্তু এটা ছাড়া Clean Architecture চলে না। Mapper হলো conversion utility — Domain Entity ↔ JPA Entity ↔ DTO এই তিনটার মধ্যে translate করে। কারণ প্রতিটা layer-এ data-এর shape আলাদা। Controller যা receive করে সেটা DTO, UseCase যা নিয়ে কাজ করে সেটা Domain Entity, Database যা store করে সেটা JPA Entity। দুই ধরনের Mapper থাকে — একটা Application layer-এ যেটা DTO ↔ Domain convert করে, আরেকটা Infrastructure layer-এ যেটা Domain ↔ JPA Entity convert করে। Production-এ MapStruct library use করলে এই boilerplate automatically generate হয়।
 
 6️ UseCase + ServiceImpl — The Brain
-UseCase define করে application কী কী কাজ করতে পারে — এটা একটা interface। CreateUser, PlaceOrder, CancelBooking — application-এর সব capability এখানে listed থাকে। Controller শুধু এই interface জানে। ServiceImpl হলো সেই interface-এর actual implementation — এখানেই real business logic থাকে। এখানে:
+UseCase define করে application কী কী কাজ করতে পারে — এটা একটা interface CreateUser, PlaceOrder, CancelBooking — application-এর সব capability এখানে listed থাকে। Controller শুধু এই interface জানে। ServiceImpl হলো সেই interface-এর actual implementation — এখানেই real business logic থাকে। এখানে:
 
-→Duplicate check হয়
-→Business rules apply হয়
-→DTO থেকে Domain Entity বানানো হয় Mapper দিয়ে
-→Port call করে data save বা fetch করা হয়
-→Domain Entity থেকে ResponseDTO বানানো হয় Mapper দিয়ে Exception throw হয়
+→ Duplicate check হয়
+→ Business rules apply হয়
+→ DTO থেকে Domain Entity বানানো হয় Mapper দিয়ে
+→ Port call করে data save বা fetch করা হয়
+→ Domain Entity থেকে ResponseDTO বানানো হয় Mapper দিয়ে Exception throw হয়
 
 সবচেয়ে গুরুত্বপূর্ণ কথা: ServiceImpl-এ UserRepositoryPort inject হয় — UserJpaRepository বা UserRepositoryAdapter না। Service জানে না database কী, JPA কী। শুধু Port-এর method call করে। এটাই loose coupling।
 
@@ -41,7 +41,6 @@ Controller হলো outermost layer। HTTP world এবং application-এর 
 
 🔄 Full Request Flow — Ek Request এলে কী হয়?
 ধরো "User Create" করার request এলো — HTTP POST আসলো → Controller request receive করলো → @Valid দিয়ে input validate হলো → UseCase-এর createUser() call হলো → ServiceImpl duplicate email check করলো Port দিয়ে → DTO থেকে Domain Entity বানালো Mapper দিয়ে → Password encode করলো → Business validation run করলো → Port-এর save() call করলো → Adapter সেটা receive করলো → Domain Entity থেকে JPA Entity বানালো EntityMapper দিয়ে → JpaRepository দিয়ে DB-তে save হলো → Saved JPA Entity আবার Domain Entity-তে convert হলো → Service-এ ফিরে এলো → Domain Entity থেকে ResponseDTO বানালো Mapper দিয়ে → Controller-এ ফিরে এলো → HTTP 201 Created response গেলো। পুরো journey-তে Domain কখনো জানলো না DB কীভাবে কাজ করলো। Controller কখনো জানলো না business logic কী। সবাই শুধু নিজের কাজ করলো।
-
 
 #CleanArchitecture #SoftwareArchitecture #SpringBoot #JavaDeveloper #BackendDevelopment #ScalableSystems #CodeQuality #DesignPatterns #Microservices #SystemDesign #DevelopersLife #Programming #TechBangla #LearnProgramming #SoftwareEngineering
 
